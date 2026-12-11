@@ -82,7 +82,8 @@ if (!class_exists('WP_Comment_Toolbox')) {
 
         public function add_comment_toolbox_theme_script() {
             // Ensure that comments are open and the post is not password protected
-            if (is_singular() && comments_open() && !post_password_required()) {
+            $must_login = get_option('comment_registration');
+            if (is_singular() && comments_open() && !$must_login && !post_password_required()) {
                 // Check if specific features are enabled through options
                 $toolbar_enabled = get_option('wpct_toolbar_enabled', 0);
                 $math_captcha_enable = get_option('wpct_enable_math_captcha', 0);
