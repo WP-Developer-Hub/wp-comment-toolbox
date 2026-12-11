@@ -81,19 +81,24 @@ if (!class_exists('WP_Comment_Toolbox')) {
         }
 
         public function add_comment_toolbox_theme_script() {
-            // Ensure that comments are open and the post is not password protected
             $must_login = get_option('comment_registration');
+
+            wp_register_script('wpct-novalidate-script', false, [], null, true);
+
+            // Ensure that comments are open and the post is not password protected
             if (is_singular() && comments_open() && !$must_login && !post_password_required()) {
                 // Check if specific features are enabled through options
                 $toolbar_enabled = get_option('wpct_toolbar_enabled', 0);
                 $math_captcha_enable = get_option('wpct_enable_math_captcha', 0);
                 $spam_protect_enabled = get_option('wpct_enable_spam_protect', 0);
                 $char_count_enabled = get_option('wpct_character_count_enabled', 0);
-                $html5_validation_enabled = get_option('wpct_enabled_html5_validation', 0);
+                $is_validation_enabled = get_option('wpct_enabled_html5_validation', 0);
+
+                wp_enqueue_script('wpct-novalidate-script');
 
                 // Enqueue the script and style if any relevant feature is enabled
                 // This ensures the script is loaded for any necessary feature
-                if ($toolbar_enabled || $char_count_enabled || ($html5_validation_enabled && $math_captcha_enable)) {
+                if ($toolbar_enabled || $char_count_enabled || ($is_validation_enabled && $math_captcha_enable)) {
                     wp_enqueue_script('wpct-script', WP_COMMENT_TOOLBOX_PLUGIN_URL . 'js/wp-comment-toolbox-theme.js', ['jquery', 'quicktags'], '9.6.2', true);
                 }
 
@@ -132,6 +137,14 @@ if (!class_exists('WP_Comment_Toolbox')) {
                     $submit_button_name = esc_attr(get_option('wpct_submit_button_name'));
                     wp_add_inline_style('', "#$submit_button_name { display: none; }");
                     wp_add_inline_script('wpct-script', '(function($){$(function(){setTimeout(function() { $("#' . esc_js($submit_button_name) . '").show(); }, 8000);});})(jQuery);');
+                }
+
+                if (current_theme_supports('html5')) {
+                    if ($is_validation_enabled) {
+                        wp_add_inline_script('wpct-novalidate-script','document.querySelector(\'form[action*="wp-comments-post.php"]\').removeAttribute("novalidate");', 'after');
+                    } else {
+                        wp_add_inline_script('wpct-novalidate-script','document.querySelector(\'form[action*="wp-comments-post.php"]\').setAttribute("novalidate", "");', 'after');
+                    }
                 }
             }
         }

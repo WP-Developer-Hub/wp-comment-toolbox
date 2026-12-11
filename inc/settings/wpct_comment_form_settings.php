@@ -6,12 +6,12 @@ if (!defined('ABSPATH')) {
 // Enable HTML5 Validation
 WPCT_Helper::wpct_select_box(
     'wpct_enabled_html5_validation',
-    __('Enable HTML5 Validation', 'wp-comment-toolbox'),
+    __('Enabled HTML5 Validation', 'wp-comment-toolbox'),
     0,
-    __('Enable HTML5 validation for comment forms.', 'wp-comment-toolbox'),
+    __( 'Enable HTML5 validation for comment forms. The novalidate attribute is added by default so browser validation stays inactive unless turned on (requires the theme to support HTML5 comments).', 'wp-comment-toolbox' ),    
     [
-        0 => __('Disabled', 'wp-comment-toolbox'),
-        1 => __('Enabled', 'wp-comment-toolbox')
+        0 => __('No', 'wp-comment-toolbox'),
+        1 => __('Yes', 'wp-comment-toolbox')
     ]
 );
 
